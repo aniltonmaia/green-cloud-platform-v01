@@ -11,6 +11,7 @@ const assetRoutes = require('./routes/assets');
 const organizationRoutes = require('./routes/organizations');
 const datacenterRoutes = require('./routes/datacenters');
 const analyticsRoutes = require('./routes/analytics');
+const authRoutes = require('./routes/auth');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -72,6 +73,7 @@ app.get('/health', async (req, res) => {
 });
 
 // Rotas da API
+app.use('/api/auth', authRoutes);
 app.use('/api/assets', assetRoutes);
 app.use('/api/organizations', organizationRoutes);
 app.use('/api/datacenters', datacenterRoutes);
