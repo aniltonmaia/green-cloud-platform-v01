@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green Cloud Analytics - Administração</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #2E7D32;
+            --secondary-green: #4CAF50;
+            --light-green: #81C784;
+            --esg-blue: #1976D2;
+            --sustainability-orange: #FF6B35;
+            --governance-purple: #7B1FA2;
+            --compliance-teal: #0097A7;
+            --sidebar-width: 280px;
+            --sidebar-collapsed-width: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            overflow-x: hidden;
+        }
+
+        .sidebar.collapsed {
+            width: var(--sidebar-collapsed-width);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-brand {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        .sidebar.collapsed .sidebar-brand span {
+            display: none;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: white;
+        }
+
+        .menu-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-left-color: white;
+        }
+
+        .menu-item i {
+            width: 25px;
+            text-align: center;
+            margin-right: 15px;
+        }
+
+        .sidebar.collapsed .menu-item span {
+            display: none;
+        }
+
+        .sidebar.collapsed .menu-item i {
+            margin-right: 0;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.expanded {
+            margin-left: var(--sidebar-collapsed-width);
+        }
+
+        /* Cards */
+        .admin-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+            border: none;
+        }
+
+        .admin-card h3 {
+            color: var(--primary-green);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        /* Form Styles */
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            padding: 12px 15px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary-green);
+            box-shadow: 0 0 0 0.2rem rgba(76, 175, 80, 0.25);
+        }
+
+        /* Buttons */
+        .btn-primary-custom {
+            background: linear-gradient(45deg, var(--primary-green), var(--secondary-green));
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 125, 50, 0.3);
+        }
+
+        .btn-secondary-custom {
+            background: #6c757d;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary-custom:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        /* Table Styles */
+        .table-custom {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .table-custom thead {
+            background: linear-gradient(45deg, var(--primary-green), var(--secondary-green));
+            color: white;
+        }
+
+        .table-custom tbody tr:hover {
+            background: rgba(76, 175, 80, 0.05);
+        }
+
+        /* Badge Styles */
+        .badge-admin {
+            background: var(--governance-purple);
+        }
+
+        .badge-analyst {
+            background: var(--esg-blue);
+        }
+
+        .badge-viewer {
+            background: var(--compliance-teal);
+        }
+
+        .badge-active {
+            background: #28a745;
+        }
+
+        .badge-inactive {
+            background: #dc3545;
+        }
+
+        /* Action Buttons */
+        .action-btn {
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: none;
+            margin: 0 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: var(--sidebar-collapsed-width);
+            }
+            
+            .sidebar.collapsed {
+                width: 0;
+            }
+            
+            .main-content {
+                margin-left: var(--sidebar-collapsed-width);
+            }
+            
+            .main-content.expanded {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="#" class="sidebar-brand">
+                <i class="fas fa-leaf"></i>
+                <span>Green Cloud</span>
+            </a>
+            <button class="toggle-btn" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <nav class="sidebar-menu">
+            <a href="#" class="menu-item active" onclick="showSection('users')">
+                <i class="fas fa-users"></i>
+                <span>Usuários</span>
+            </a>
+            <a href="#" class="menu-item" onclick="showSection('roles')">
+                <i class="fas fa-user-shield"></i>
+                <span>Perfis de Acesso</span>
+            </a>
+            <a href="#" class="menu-item" onclick="showSection('assets')">
+                <i class="fas fa-server"></i>
+                <span>Ativos</span>
+            </a>
+            <a href="#" class="menu-item" onclick="showSection('reports')">
+                <i class="fas fa-chart-bar"></i>
+                <span>Relatórios</span>
+            </a>
+            <a href="#" class="menu-item" onclick="showSection('settings')">
+                <i class="fas fa-cog"></i>
+                <span>Configurações</span>
+            </a>
+            <a href="index.html" class="menu-item">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="login.html" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Sair</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Users Section -->
+        <div id="users-section" class="content-section">
+            <div class="admin-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3><i class="fas fa-users me-2"></i>Gerenciamento de Usuários</h3>
+                    <button class="btn btn-primary-custom" onclick="showAddUserForm()">
+                        <i class="fas fa-plus me-2"></i>Novo Usuário
+                    </button>
+                </div>
+
+                <!-- Add User Form -->
+                <div id="addUserForm" style="display: none;">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Nome Completo</label>
+                            <input type="text" class="form-control" id="userName" placeholder="Digite o nome do usuário">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="userEmail" placeholder="Digite o email">
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">Senha</label>
+                            <input type="password" class="form-control" id="userPassword" placeholder="Digite a senha">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Perfil de Acesso</label>
+                            <select class="form-select" id="userRole">
+                                <option value="">Selecione...</option>
+                                <option value="admin">Administrador</option>
+                                <option value="analyst">Analista</option>
+                                <option value="viewer">Visualizador</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="userStatus">
+                                <option value="active">Ativo</option>
+                                <option value="inactive">Inativo</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <button class="btn btn-primary-custom me-2" onclick="addUser()">
+                                <i class="fas fa-save me-2"></i>Salvar
+                            </button>
+                            <button class="btn btn-secondary-custom" onclick="hideAddUserForm()">
+                                <i class="fas fa-times me-2"></i>Cancelar
+                            </button>
+                        </div>
+                    </div>
+                    <hr class="my-4">
+                </div>
+
+                <!-- Users Table -->
+                <div class="table-responsive">
+                    <table class="table table-custom">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>Email</th>
+                                <th>Perfil</th>
+                                <th>Status</th>
+                                <th>Criado em</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr>
+                                <td>1</td>
+                                <td>Admin User</td>
+                                <td>admin@greencloud.com</td>
+                                <td><span class="badge badge-admin">Administrador</span></td>
+                                <td><span class="badge badge-active">Ativo</span></td>
+                                <td>24/03/2026</td>
+                                <td>
+                                    <button class="action-btn btn btn-sm btn-primary" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn btn btn-sm btn-danger" title="Excluir">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>Analista ESG</td>
+                                <td>analista@greencloud.com</td>
+                                <td><span class="badge badge-analyst">Analista</span></td>
+                                <td><span class="badge badge-active">Ativo</span></td>
+                                <td>24/03/2026</td>
+                                <td>
+                                    <button class="action-btn btn btn-sm btn-primary" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn btn btn-sm btn-danger" title="Excluir">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Roles Section -->
+        <div id="roles-section" class="content-section" style="display: none;">
+            <div class="admin-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3><i class="fas fa-user-shield me-2"></i>Perfis de Acesso</h3>
+                    <button class="btn btn-primary-custom" onclick="showAddRoleForm()">
+                        <i class="fas fa-plus me-2"></i>Novo Perfil
+                    </button>
+                </div>
+
+                <!-- Roles Table -->
+                <div class="table-responsive">
+                    <table class="table table-custom">
+                        <thead>
+                            <tr>
+                                <th>Perfil</th>
+                                <th>Descrição</th>
+                                <th>Permissões</th>
+                                <th>Usuários</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge badge-admin">Administrador</span></td>
+                                <td>Acesso completo ao sistema</td>
+                                <td>
+                                    <small class="text-muted">
+                                        Usuários, Perfis, Ativos, Relatórios, Configurações
+                                    </small>
+                                </td>
+                                <td>1</td>
+                                <td>
+                                    <button class="action-btn btn btn-sm btn-primary" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge badge-analyst">Analista</span></td>
+                                <td>Análise e gestão de ativos</td>
+                                <td>
+                                    <small class="text-muted">
+                                        Ativos, Relatórios
+                                    </small>
+                                </td>
+                                <td>1</td>
+                                <td>
+                                    <button class="action-btn btn btn-sm btn-primary" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge badge-viewer">Visualizador</span></td>
+                                <td>Apenas visualização de relatórios</td>
+                                <td>
+                                    <small class="text-muted">
+                                        Relatórios (somente leitura)
+                                    </small>
+                                </td>
+                                <td>0</td>
+                                <td>
+                                    <button class="action-btn btn btn-sm btn-primary" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Other Sections (placeholder) -->
+        <div id="assets-section" class="content-section" style="display: none;">
+            <div class="admin-card">
+                <h3><i class="fas fa-server me-2"></i>Gerenciamento de Ativos</h3>
+                <p>Em desenvolvimento...</p>
+            </div>
+        </div>
+
+        <div id="reports-section" class="content-section" style="display: none;">
+            <div class="admin-card">
+                <h3><i class="fas fa-chart-bar me-2"></i>Relatórios</h3>
+                <p>Em desenvolvimento...</p>
+            </div>
+        </div>
+
+        <div id="settings-section" class="content-section" style="display: none;">
+            <div class="admin-card">
+                <h3><i class="fas fa-cog me-2"></i>Configurações</h3>
+                <p>Em desenvolvimento...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let userIdCounter = 3;
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        }
+
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(sec => {
+                sec.style.display = 'none';
+            });
+            
+            // Remove active class from all menu items
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(section + '-section').style.display = 'block';
+            
+            // Add active class to clicked menu item
+            event.target.closest('.menu-item').classList.add('active');
+        }
+
+        function showAddUserForm() {
+            document.getElementById('addUserForm').style.display = 'block';
+        }
+
+        function hideAddUserForm() {
+            document.getElementById('addUserForm').style.display = 'none';
+            clearUserForm();
+        }
+
+        function clearUserForm() {
+            document.getElementById('userName').value = '';
+            document.getElementById('userEmail').value = '';
+            document.getElementById('userPassword').value = '';
+            document.getElementById('userRole').value = '';
+            document.getElementById('userStatus').value = 'active';
+        }
+
+        function addUser() {
+            const name = document.getElementById('userName').value;
+            const email = document.getElementById('userEmail').value;
+            const password = document.getElementById('userPassword').value;
+            const role = document.getElementById('userRole').value;
+            const status = document.getElementById('userStatus').value;
+
+            if (!name || !email || !password || !role) {
+                alert('Por favor, preencha todos os campos obrigatórios.');
+                return;
+            }
+
+            const tableBody = document.getElementById('usersTableBody');
+            const newRow = document.createElement('tr');
+            
+            const roleBadge = getRoleBadge(role);
+            const statusBadge = getStatusBadge(status);
+            const currentDate = new Date().toLocaleDateString('pt-BR');
+            
+            newRow.innerHTML = `
+                <td>${userIdCounter}</td>
+                <td>${name}</td>
+                <td>${email}</td>
+                <td>${roleBadge}</td>
+                <td>${statusBadge}</td>
+                <td>${currentDate}</td>
+                <td>
+                    <button class="action-btn btn btn-sm btn-primary" title="Editar">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="action-btn btn btn-sm btn-danger" title="Excluir" onclick="deleteUser(this)">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            
+            tableBody.appendChild(newRow);
+            userIdCounter++;
+            
+            hideAddUserForm();
+            
+            // Show success message
+            showSuccessMessage('Usuário cadastrado com sucesso!');
+        }
+
+        function getRoleBadge(role) {
+            const badges = {
+                'admin': '<span class="badge badge-admin">Administrador</span>',
+                'analyst': '<span class="badge badge-analyst">Analista</span>',
+                'viewer': '<span class="badge badge-viewer">Visualizador</span>'
+            };
+            return badges[role] || '';
+        }
+
+        function getStatusBadge(status) {
+            const badges = {
+                'active': '<span class="badge badge-active">Ativo</span>',
+                'inactive': '<span class="badge badge-inactive">Inativo</span>'
+            };
+            return badges[status] || '';
+        }
+
+        function deleteUser(button) {
+            if (confirm('Tem certeza que deseja excluir este usuário?')) {
+                button.closest('tr').remove();
+                showSuccessMessage('Usuário excluído com sucesso!');
+            }
+        }
+
+        function showSuccessMessage(message) {
+            // Create a toast notification
+            const toastHtml = `
+                <div class="position-fixed top-0 end-0 p-3" style="z-index: 9999;">
+                    <div class="toast show" role="alert">
+                        <div class="toast-header bg-success text-white">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong class="me-auto">Sucesso</strong>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                        </div>
+                        <div class="toast-body">
+                            ${message}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', toastHtml);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                document.querySelector('.toast').remove();
+            }, 3000);
+        }
+
+        function showAddRoleForm() {
+            alert('Funcionalidade em desenvolvimento...');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set initial active section
+            showSection('users');
+        });
+    </script>
+</body>
+</html>
